@@ -1,0 +1,409 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика пользователей</title>
+</head>
+<body>
+    <div data-role="page"
+         class="page type-interior pluginConfigurationPage userStatsPage"
+         data-require="emby-button,emby-select">
+        <style>
+            .userStatsPage .us-filters {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1em;
+                align-items: flex-end;
+                margin-bottom: 1.5em;
+            }
+
+                .userStatsPage .us-filters .selectContainer {
+                    margin: 0;
+                    min-width: 11em;
+                }
+
+            .userStatsPage .us-summary-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
+                gap: 1em;
+                margin: 1.25em 0 2em;
+            }
+
+            .userStatsPage .us-stat-card {
+                padding: 1.1em 1.25em;
+                border-radius: 0.35em;
+                background: rgba(128, 128, 128, 0.14);
+            }
+
+            .userStatsPage .us-stat-value {
+                font-size: 1.65em;
+                font-weight: 600;
+                line-height: 1.2;
+                margin-bottom: 0.25em;
+            }
+
+            .userStatsPage .us-section-header {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75em;
+            }
+
+            .userStatsPage .us-mode-buttons {
+                display: flex;
+                gap: 0.5em;
+            }
+
+            .userStatsPage .us-items-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+                gap: 0.5em;
+            }
+
+                .userStatsPage .us-items-grid .card {
+                    width: 100%;
+                }
+
+                .userStatsPage .us-items-grid .cardImageContainer {
+                    position: relative;
+                    width: 100%;
+                    aspect-ratio: 2 / 3;
+                    overflow: hidden;
+                }
+
+                .userStatsPage .us-items-grid .cardIndicators {
+                    position: absolute;
+                    top: 0.225em;
+                    right: 0.225em;
+                    z-index: 2;
+                    display: flex;
+                    align-items: center;
+                }
+
+                .userStatsPage .us-items-grid .countIndicator.indicator {
+                    min-width: 2em;
+                    height: 2em;
+                    padding: 0 0.35em;
+                    box-sizing: border-box;
+                    border-radius: 100em;
+                    background: var(--jf-palette-primary-main, #00a4dc);
+                    color: var(--jf-palette-primary-contrastText, rgba(0, 0, 0, 0.87));
+                    font-size: 88%;
+                    font-weight: 500;
+                    line-height: 1;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
+                }
+
+                .userStatsPage .us-items-grid .us-card-link {
+                    display: block;
+                    text-decoration: none;
+                    color: inherit;
+                }
+
+            .userStatsPage .us-poster-img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                z-index: 1;
+            }
+
+            .userStatsPage .us-loading {
+                opacity: 0.35;
+                pointer-events: none;
+                min-height: 12em;
+            }
+        </style>
+
+        <div data-role="content">
+            <div class="content-primary">
+                <div class="verticalSection">
+                    <p class="fieldDescription" id="us-meta"></p>
+
+                    <div class="us-filters">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="us-user">Пользователь</label>
+                            <select id="us-user" is="emby-select"></select>
+                        </div>
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="us-year">Год</label>
+                            <select id="us-year" is="emby-select"></select>
+                        </div>
+                    </div>
+
+                    <p id="us-hero-comment"></p>
+
+                    <div class="us-summary-grid" id="us-metrics"></div>
+                </div>
+
+                <div class="verticalSection" id="us-series-wrap">
+                    <div class="us-section-header">
+                        <h2 class="sectionTitle">Сериалы и аниме</h2>
+                        <div class="us-mode-buttons" data-target="series">
+                            <button type="button" is="emby-button" class="raised button-submit" data-mode="time">
+                                <span>По времени</span>
+                            </button>
+                            <button type="button" is="emby-button" class="raised button-cancel" data-mode="plays">
+                                <span>По запускам</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="fieldDescription" id="us-series-sub"></p>
+                    <div class="us-items-grid" id="us-grid-series"></div>
+                </div>
+
+                <div class="verticalSection" id="us-movies-wrap">
+                    <div class="us-section-header">
+                        <h2 class="sectionTitle">Фильмы</h2>
+                        <div class="us-mode-buttons" data-target="movies">
+                            <button type="button" is="emby-button" class="raised button-submit" data-mode="time">
+                                <span>По времени</span>
+                            </button>
+                            <button type="button" is="emby-button" class="raised button-cancel" data-mode="plays">
+                                <span>По запускам</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="fieldDescription" id="us-movies-sub"></p>
+                    <div class="us-items-grid" id="us-grid-movies"></div>
+                </div>
+            </div>
+        </div>
+        <script>
+                    (function () {
+                        const page = document.querySelector('.userStatsPage');
+                        let currentReport = null;
+                        let requestSeq = 0;
+
+                        function setLoading(active) {
+                            const body = page.querySelector('.content-primary');
+                            if (body) {
+                                body.classList.toggle('us-loading', active);
+                            }
+                            if (typeof Dashboard !== 'undefined') {
+                                if (active && typeof Dashboard.showLoadingMsg === 'function') {
+                                    Dashboard.showLoadingMsg();
+                                } else if (!active && typeof Dashboard.hideLoadingMsg === 'function') {
+                                    Dashboard.hideLoadingMsg();
+                                }
+                            }
+                        }
+
+                        function setText(selector, value) {
+                            const el = page.querySelector(selector);
+                            if (el) {
+                                el.textContent = value;
+                            }
+                        }
+
+                        function clearReportView() {
+                            currentReport = null;
+                            page.querySelector('#us-hero-comment').textContent = '';
+                            page.querySelector('#us-metrics').innerHTML = '';
+                            page.querySelector('#us-series-sub').textContent = '';
+                            page.querySelector('#us-movies-sub').textContent = '';
+                            page.querySelector('#us-grid-series').innerHTML = '';
+                            page.querySelector('#us-grid-movies').innerHTML = '';
+                            page.querySelector('#us-series-wrap').style.display = 'none';
+                            page.querySelector('#us-movies-wrap').style.display = 'none';
+                        }
+
+                        function normalizeKeys(value) {
+                            if (Array.isArray(value)) {
+                                return value.map(normalizeKeys);
+                            }
+                            if (value !== null && typeof value === 'object') {
+                                const out = {};
+                                Object.keys(value).forEach(function (k) {
+                                    const camel = k.charAt(0).toLowerCase() + k.slice(1);
+                                    out[camel] = normalizeKeys(value[k]);
+                                });
+                                return out;
+                            }
+                            return value;
+                        }
+
+                        function escapeHtml(text) {
+                            const div = document.createElement('div');
+                            div.textContent = text == null ? '' : String(text);
+                            return div.innerHTML;
+                        }
+
+                        function renderGrid(category, mode) {
+                            const container = page.querySelector('#us-grid-' + category);
+                            if (!container || !currentReport || !currentReport[category]) {
+                                return;
+                            }
+                            const items = currentReport[category][mode] || [];
+                            const base = ApiClient.serverAddress().replace(/\/+$/, '');
+                            const serverId = ApiClient.serverId();
+
+                            container.innerHTML = items.map(function (item, idx) {
+                                const title = escapeHtml(item.title);
+                                const timeStr = escapeHtml(item.timeStr);
+                                const playsStr = escapeHtml(item.playsStr);
+                                const relPoster = item.poster.charAt(0) === '/' ? item.poster : '/' + item.poster;
+                                const idMatch = relPoster.match(/^\/Items\/([^/]+)\//i);
+                                const itemId = idMatch ? idMatch[1] : '';
+                                const detailsHref = itemId
+                                    ? '#/details?id=' + encodeURIComponent(itemId) + '&serverId=' + encodeURIComponent(serverId)
+                                    : '';
+                                const cardContent =
+                                    '<div class="cardScalable">' +
+                                        '<div class="cardImageContainer coveredImage defaultCardBackground">' +
+                                            '<img src="' + base + relPoster + '"' +
+                                                 ' alt="' + title + '"' +
+                                                 ' class="us-poster-img"' +
+                                                 ' loading="lazy"' +
+                                                 ' onerror="this.style.display=\'none\'">' +
+                                            '<div class="cardIndicators">' +
+                                                '<div class="countIndicator indicator">' + (idx + 1) + '</div>' +
+                                            '</div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<div class="cardFooter">' +
+                                        '<div class="cardText cardTextCentered cardText-first" title="' + title + '">' + title + '</div>' +
+                                        '<div class="cardText cardTextCentered cardText-secondary">' + timeStr + '</div>' +
+                                        '<div class="cardText cardTextCentered cardText-secondary">' + playsStr + '</div>' +
+                                    '</div>';
+
+                                return (
+                                    '<div class="card portraitCard">' +
+                                        '<div class="cardBox visualCardBox">' +
+                                            (detailsHref
+                                                ? '<a class="us-card-link" href="' + detailsHref + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + '">' + cardContent + '</a>'
+                                                : cardContent) +
+                                        '</div>' +
+                                    '</div>'
+                                );
+                            }).join('');
+
+                        }
+
+                        async function loadReport() {
+                            const seq = ++requestSeq;
+                            const userId = page.querySelector('#us-user').value;
+                            const year = page.querySelector('#us-year').value;
+
+                            setLoading(true);
+                            try {
+                                clearReportView();
+                                setText('#us-title', 'Итоги ' + year + ' года');
+
+                                const url = ApiClient.getUrl('UserStats/Report', { userId: userId, year: year });
+                                const data = normalizeKeys(await ApiClient.getJSON(url));
+                                if (seq !== requestSeq) {
+                                    return;
+                                }
+
+                                currentReport = data;
+                                setText('#us-title', 'Итоги ' + currentReport.year + ' года');
+                                document.title = currentReport.userName + ' ' + currentReport.year;
+                                setText('#us-hero-comment', currentReport.heroComment);
+
+
+                                const stats = [
+                                    {
+                                        value: currentReport.totalH + ' ч ' + currentReport.totalM + ' мин',
+                                        label: 'общее время просмотра',
+                                    },
+                                    {
+                                        value: currentReport.totalLaunches,
+                                        label: currentReport.totalLaunchesLabel,
+                                    },
+                                    {
+                                        value: currentReport.activeDays,
+                                        label: currentReport.activeDaysLabel,
+                                    },
+                                    {
+                                        value: currentReport.bestStreak + ' ' + currentReport.bestStreakUnit,
+                                        label: currentReport.streakSub || 'лучшая серия',
+                                    },
+                                    {
+                                        value: currentReport.eveningPct + '%',
+                                        label: 'запусков с 18:00 до 00:00',
+                                    },
+                                ];
+
+                                page.querySelector('#us-metrics').innerHTML = stats.map(function (s) {
+                                    return (
+                                        '<div class="us-stat-card">' +
+                                        '<div class="us-stat-value">' + escapeHtml(s.value) + '</div>' +
+                                        '<div class="fieldDescription">' + escapeHtml(s.label) + '</div>' +
+                                        '</div>'
+                                    );
+                                }).join('');
+
+                                setText('#us-series-sub', currentReport.seriesSub);
+                                setText('#us-movies-sub', currentReport.moviesSub);
+                                page.querySelector('#us-series-wrap').style.display = currentReport.series.time.length ? '' : 'none';
+                                page.querySelector('#us-movies-wrap').style.display = currentReport.movies.time.length ? '' : 'none';
+
+                                renderGrid('series', 'time');
+                                renderGrid('movies', 'time');
+                            } finally {
+                                if (seq === requestSeq) {
+                                    setLoading(false);
+                                }
+                            }
+                        }
+
+                        page.querySelectorAll('.us-mode-buttons').forEach(function (group) {
+                            const category = group.dataset.target;
+                            group.querySelectorAll('button').forEach(function (btn) {
+                                btn.addEventListener('click', function () {
+                                    group.querySelectorAll('button').forEach(function (b) {
+                                        b.classList.remove('button-submit');
+                                        b.classList.add('button-cancel');
+                                    });
+                                    btn.classList.remove('button-cancel');
+                                    btn.classList.add('button-submit');
+                                    renderGrid(category, btn.dataset.mode);
+                                });
+                            });
+                        });
+
+                        page.addEventListener('pageshow', async function () {
+                            const yearSel = page.querySelector('#us-year');
+                            if (!yearSel.options.length) {
+                                const nowYear = new Date().getFullYear();
+                                for (let y = nowYear; y >= nowYear - 4; y--) {
+                                    yearSel.add(new Option(String(y), String(y)));
+                                }
+                            }
+
+                            const userSel = page.querySelector('#us-user');
+                            if (!userSel.options.length) {
+                                clearReportView();
+                                setLoading(true);
+                                try {
+                                    const users = normalizeKeys(
+                                        await ApiClient.getJSON(ApiClient.getUrl('UserStats/Users'))
+                                    );
+                                    const currentId = String(ApiClient.getCurrentUserId() || '').toLowerCase();
+                                    users.forEach(function (u) {
+                                        const isCurrent = String(u.id || '').toLowerCase() === currentId;
+                                        userSel.add(new Option(u.name, u.id, false, isCurrent));
+                                    });
+                                    userSel.addEventListener('change', loadReport);
+                                    yearSel.addEventListener('change', loadReport);
+                                } catch (err) {
+                                    setLoading(false);
+                                    throw err;
+                                }
+                            }
+
+                            await loadReport();
+                        });
+                    })();
+        </script>
+
+    </div>
+</body>
+</html>
