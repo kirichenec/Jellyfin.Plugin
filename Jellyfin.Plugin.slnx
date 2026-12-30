@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/solutionItems/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Jellyfin.Plugin.UserStats/Jellyfin.Plugin.UserStats.csproj" />
+  </Folder>
+</Solution>
