@@ -12,18 +12,30 @@ public class UserStatsController(IUserStatsService service) : ControllerBase
     private readonly IUserStatsService _service = service;
 
 
+    [HttpGet("Report")]
+    public IActionResult GetReport(
+        [FromQuery] Guid? userId,
+        [FromQuery] int? year,
+        [FromQuery] string? lang)
+    {
+        var report = _service.BuildReport(userId, year, lang);
+        return report is null
+            ? NotFound(new { error = "User not found" })
+            : Ok(report);
+    }
+
+    [HttpGet("Translations")]
+    public IActionResult GetTranslations([FromQuery] string? lang)
+    {
+        var stream = _service.GetTranslationsStream(lang);
+        return stream is null
+            ? NotFound()
+            : File(stream, "application/json; charset=utf-8");
+    }
+
     [HttpGet("Users")]
     public IActionResult GetUsers()
     {
         return Ok(_service.GetUsers());
-    }
-
-    [HttpGet("Report")]
-    public IActionResult GetReport([FromQuery] Guid? userId, [FromQuery] int? year)
-    {
-        var report = _service.BuildReport(userId, year);
-        return report is null
-            ? NotFound(new { error = "Пользователь не найден" })
-            : Ok(report);
     }
 }

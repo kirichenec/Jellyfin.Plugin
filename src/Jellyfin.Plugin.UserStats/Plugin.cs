@@ -7,20 +7,17 @@ namespace Jellyfin.Plugin.UserStats;
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
+    public static Plugin? Instance { get; private set; }
+
     public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
     }
 
-
-    // ToDo: Сгенерируйте свой GUID при публикации, для локальной сборки подойдёт этот
-    public override Guid Id => Guid.Parse("7e4a9c2b-51d4-4f8b-9a3e-202612240001");
-
-    public static Plugin? Instance { get; private set; }
-
     public override string Name => "Статистика пользователей";
 
+    public override Guid Id => Guid.Parse("7e4a9c2b-51d4-4f8b-9a3e-202612240001");
 
     public IEnumerable<PluginPageInfo> GetPages()
     {
@@ -28,7 +25,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         [
             new PluginPageInfo
             {
-                Name = "UserStats",
+                Name = "userstats",
                 EmbeddedResourcePath = $"{GetType().Namespace}.Web.userstats.html",
                 EnableInMainMenu = true,
                 MenuSection = "server",
