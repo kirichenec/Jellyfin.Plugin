@@ -13,8 +13,8 @@
         "changelog": "Initial release",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://github.com/kirichenec/Jellyfin.Plugin/releases/download/v1.0.0.0/Jellyfin.Plugin.UserStats_1.0.0.0.zip",
-        "checksum": "00000000000000000000000000000000",
-        "timestamp": "2027-01-01T19:00:00Z"
+        "checksum": "4ef95b2dd4722362fb780b94d1bf0684",
+        "timestamp": "2027-01-01T21:09:09Z"
       }
     ]
   }
