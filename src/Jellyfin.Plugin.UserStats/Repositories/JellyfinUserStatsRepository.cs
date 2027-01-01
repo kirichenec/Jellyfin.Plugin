@@ -18,73 +18,71 @@ public sealed class JellyfinUserStatsRepository(
     private readonly IUserManager _userManager = userManager;
 
 
-    public IReadOnlyList<PlayedItemRecord> GetPlayedItemsForYear(Guid userId, int year)
+    public PlayedItemsQueryResult GetPlayedItemsForYear(Guid userId, int year)
     {
         var user = _userManager.GetUserById(userId);
         if (user is null)
         {
-            return [];
+            return new PlayedItemsQueryResult([], "DataSourceJellyfin");
         }
 
-        var items = _libraryManager.GetItemList(new InternalItemsQuery(user)
+        var query = new InternalItemsQuery(user)
         {
+            IncludeItemTypes = [BaseItemKind.Episode, BaseItemKind.Movie],
+            IsVirtualItem = false,
             Recursive = true,
-            IsPlayed = true,
-            IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Episode],
-        });
+        };
 
-        var result = new List<PlayedItemRecord>();
+        var yearStart = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Local);
+        var yearEnd = yearStart.AddYears(1);
+        var results = new List<PlayedItemRecord>();
 
-        foreach (var item in items)
+        foreach (var item in _libraryManager.GetItemList(query))
         {
-            var ud = _userDataManager.GetUserData(user, item);
-            if (ud?.LastPlayedDate is null)
+            var userData = _userDataManager.GetUserData(user, item);
+            if (userData?.LastPlayedDate is null || userData.PlayCount <= 0)
             {
                 continue;
             }
 
-            var utc = DateTime.SpecifyKind(ud.LastPlayedDate.Value, DateTimeKind.Utc);
-            if (utc.Year != year)
+            var playedAtLocal = userData.LastPlayedDate.Value.Kind == DateTimeKind.Utc
+                ? userData.LastPlayedDate.Value.ToLocalTime()
+                : userData.LastPlayedDate.Value;
+
+            if (playedAtLocal < yearStart || playedAtLocal >= yearEnd)
             {
                 continue;
             }
 
-            var playCount = Math.Max(1, ud.PlayCount);
-            var totalSeconds = ((item.RunTimeTicks ?? 0) / 10_000_000.0) * playCount;
-            var localDt = utc.ToLocalTime();
+            var durationSec = (item.RunTimeTicks ?? 0L) / (double)TimeSpan.TicksPerSecond;
 
-            if (item is Episode ep)
+            if (item is Episode episode)
             {
-                var seriesId = ep.SeriesId != Guid.Empty ? ep.SeriesId : ep.Id;
-                var seriesTitle = string.IsNullOrWhiteSpace(ep.SeriesName)
-                    ? "Неизвестный сериал"
-                    : ep.SeriesName;
-
-                result.Add(new PlayedItemRecord(
-                    item.Id,
-                    item.Name ?? "Эпизод",
+                results.Add(new PlayedItemRecord(
+                    episode.Id,
+                    episode.Name ?? string.Empty,
                     PlayedMediaKind.Episode,
-                    seriesId,
-                    seriesTitle,
-                    localDt,
-                    playCount,
-                    totalSeconds));
+                    episode.SeriesId,
+                    episode.SeriesName ?? string.Empty,
+                    playedAtLocal,
+                    userData.PlayCount,
+                    durationSec * userData.PlayCount));
             }
-            else if (item is Movie)
+            else if (item is Movie movie)
             {
-                result.Add(new PlayedItemRecord(
-                    item.Id,
-                    item.Name ?? "Фильм",
+                results.Add(new PlayedItemRecord(
+                    movie.Id,
+                    movie.Name ?? string.Empty,
                     PlayedMediaKind.Movie,
                     null,
                     null,
-                    localDt,
-                    playCount,
-                    totalSeconds));
+                    playedAtLocal,
+                    userData.PlayCount,
+                    durationSec * userData.PlayCount));
             }
         }
 
-        return result;
+        return new PlayedItemsQueryResult(results, "DataSourceJellyfin");
     }
 
     public UserSummaryDto? GetUser(Guid? userId)

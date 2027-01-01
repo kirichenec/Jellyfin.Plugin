@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <AssemblyName>Jellyfin.Plugin.UserStats</AssemblyName>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -25,6 +26,8 @@
   <ItemGroup>
     <PackageReference Include="Jellyfin.Controller" Version="12.4.0" ExcludeAssets="runtime" />
     <PackageReference Include="Jellyfin.Model" Version="12.4.0" ExcludeAssets="runtime" />
+    <PackageReference Include="SQLitePCL.pretty.netstandard" Version="3.1.0" />
+    <PackageReference Include="SQLitePCLRaw.core" Version="2.0.4" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <ItemGroup>

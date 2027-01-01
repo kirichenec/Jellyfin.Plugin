@@ -8,5 +8,5 @@ public interface IUserStatsRepository
 
     UserSummaryDto? GetUser(Guid? userId);
 
-    IReadOnlyList<PlayedItemRecord> GetPlayedItemsForYear(Guid userId, int year);
+    PlayedItemsQueryResult GetPlayedItemsForYear(Guid userId, int year);
 }

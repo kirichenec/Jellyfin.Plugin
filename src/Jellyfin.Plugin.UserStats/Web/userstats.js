@@ -335,6 +335,10 @@
           value: currentReport.eveningPct + '%',
           label: t.EveningLabel,
         },
+        {
+          value: currentReport.dataSource,
+          label: t.DataSourceLabel,
+        },
       ];
 
       page.querySelector('#us-metrics').innerHTML = stats.map(function (s) {

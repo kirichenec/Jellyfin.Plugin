@@ -10,7 +10,8 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
-        serviceCollection.AddScoped<IUserStatsRepository, JellyfinUserStatsRepository>();
+        serviceCollection.AddScoped<JellyfinUserStatsRepository>();
+        serviceCollection.AddScoped<IUserStatsRepository, PlaybackReportingUserStatsRepository>();
         serviceCollection.AddScoped<IUserStatsService, UserStatsService>();
     }
 }
