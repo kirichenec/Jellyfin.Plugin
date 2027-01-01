@@ -90,3 +90,14 @@ Preview the version bump, build, checksum, and `manifest.json` diff without comm
 ```
 
 Accepts the same optional `-Owner` (default `kirichenec`) and `-Repo` (default `Jellyfin.Plugin`) parameters as `pack.ps1`.
+
+## Adding a New Language
+
+Both client UI strings and server-generated report labels are read from the same embedded JSON dictionaries under `src/Jellyfin.Plugin.UserStats/Web/translations/`.
+
+1. Copy `src/Jellyfin.Plugin.UserStats/Web/translations/en.json` to `<code>.json` using the lowercase two-letter ISO 639-1 language code (for example, `de.json` or `es.json`).
+   - `.csproj` already includes `Web\translations\*.json` as `EmbeddedResource`, so new files are embedded automatically on build, and `detectLang()` forwards the normalized language code directly to the server (falling back to `en.json` if no matching dictionary exists).
+2. Translate all string values while preserving `{0}`, `{1}`, ... placeholders and date format tokens (`{0:d MMMM}`).
+   - Missing keys automatically fall back to `en.json`.
+3. If the new language uses plural rules different from English (`One` for `1`, `Many` otherwise) or East Slavic (`One` / `Few` / `Many`), adjust the `suffix` switch in `src/Jellyfin.Plugin.UserStats/Constants/Localization.cs` (`Plural`).
+4. Rebuild and publish a new release with `solutionItems/bump_and_pack.ps1` (or `solutionItems/pack.ps1`).

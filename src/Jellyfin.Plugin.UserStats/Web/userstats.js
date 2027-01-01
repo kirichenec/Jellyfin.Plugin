@@ -116,7 +116,7 @@
         }
       });
     } catch {
-      // ignore storage errors
+      // localStorage may be blocked in restricted browser contexts.
     }
 
     if (typeof globalize !== 'undefined' && typeof globalize.getCurrentLocale === 'function') {
@@ -128,8 +128,12 @@
 
     for (const element of candidates) {
       const val = String(element || '').trim().toLowerCase();
-      if (val) {
-        return val.startsWith('ru') ? 'ru' : 'en';
+      if (!val) {
+        continue;
+      }
+      const shortCode = val.split('-')[0].split('_')[0];
+      if (shortCode) {
+        return shortCode;
       }
     }
     return 'en';
