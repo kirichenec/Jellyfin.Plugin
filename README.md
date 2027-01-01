@@ -71,3 +71,22 @@ Publish the release:
 ```
 
 Re-running `.\pack.ps1` without bumping the version updates the manifest checksum and overwrites the existing release archive (`--clobber`).
+
+### 3. Bump, commit, and publish in one command (`solutionItems/bump_and_pack.ps1`)
+
+Runs `bump.ps1`, commits `src/Jellyfin.Plugin.UserStats/meta.json` and `src/Jellyfin.Plugin.UserStats/Jellyfin.Plugin.UserStats.csproj` (`chore: bump version to <version>`), and then runs `pack.ps1` to update and commit `solutionItems/manifest.json`, push both commits, and publish the GitHub Release asset.
+
+Pass changelog lines as an array (or omit `-Changelog` for interactive input):
+
+```powershell
+cd solutionItems
+.\bump_and_pack.ps1 -Version 1.0.1.0 -Changelog '- Added sort mode persistence', '- Fixed poster sizing'
+```
+
+Preview the version bump, build, checksum, and `manifest.json` diff without committing, pushing, or creating a GitHub Release:
+
+```powershell
+.\bump_and_pack.ps1 -Version 1.0.1.0 -Changelog '- Test run' -DryRun
+```
+
+Accepts the same optional `-Owner` (default `kirichenec`) and `-Repo` (default `Jellyfin.Plugin`) parameters as `pack.ps1`.

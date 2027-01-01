@@ -6,6 +6,7 @@
     <File Path="LICENSE.txt" />
     <File Path="README.md" />
     <File Path="solutionItems/bump.ps1" />
+    <File Path="solutionItems/bump_and_pack.ps1" />
     <File Path="solutionItems/manifest.json" />
     <File Path="solutionItems/pack.ps1" />
     <File Path="solutionItems/thumb.png" />
