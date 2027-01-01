@@ -1,5 +1,4 @@
-﻿// Services/UserStatsService.cs
-using Jellyfin.Plugin.UserStats.Constants;
+﻿using Jellyfin.Plugin.UserStats.Constants;
 using Jellyfin.Plugin.UserStats.Models;
 using Jellyfin.Plugin.UserStats.Repositories;
 using System.Globalization;
@@ -10,10 +9,15 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
 {
     private readonly IUserStatsRepository _repository = repository;
 
-    public IReadOnlyList<UserSummaryDto> GetUsers() => _repository.GetUsers();
 
-    public UserStatsReportDto? BuildReport(Guid? userId, int? year)
+    public IReadOnlyList<UserSummaryDto> GetUsers()
     {
+        return _repository.GetUsers();
+    }
+
+    public UserStatsReportDto? BuildReport(Guid? userId, int? year, string? lang = null)
+    {
+        var culture = Localization.ResolveCulture(lang);
         var targetYear = year ?? Plugin.Instance?.Configuration.DefaultYear ?? DateTime.Now.Year;
         var user = _repository.GetUser(userId);
         if (user is null)
@@ -38,7 +42,7 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
             if (rec.Kind == PlayedMediaKind.Episode)
             {
                 var sId = rec.SeriesId ?? rec.ItemId;
-                var sTitle = rec.SeriesTitle ?? "Неизвестный сериал";
+                var sTitle = rec.SeriesTitle ?? string.Empty;
                 if (!seriesMap.TryGetValue(sId, out var stat))
                 {
                     stat = new MediaStat { Id = sId, Title = sTitle };
@@ -77,11 +81,11 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
         }
 
         var allByTime = seriesList.Concat(moviesList).OrderByDescending(x => x.Seconds).ToList();
-        var heroComment = BuildHeroComment(allByTime, totalSeconds);
-        var seriesSub = BuildSeriesSubtitle(topSeriesByTime);
-        var moviesSub = BuildMoviesSubtitle(topMoviesByTime);
+        var heroComment = BuildHeroComment(allByTime, totalSeconds, culture);
+        var seriesSub = BuildSeriesSubtitle(topSeriesByTime, culture);
+        var moviesSub = BuildMoviesSubtitle(topMoviesByTime, culture);
 
-        var (activeDays, bestStreak, streakSub, eveningPct) = CalcStreaksAndHours(playDatetimes);
+        var (activeDays, bestStreak, streakSub, eveningPct) = CalcStreaksAndHours(playDatetimes, culture);
         var (totalH, totalM) = FormatHm(totalSeconds);
 
         return new UserStatsReportDto(
@@ -91,51 +95,77 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
             totalH,
             totalM,
             totalLaunches,
-            PluralRu(totalLaunches, "запуск видео", "запуска видео", "запусков видео"),
+            Localization.Plural(totalLaunches, culture, "VideoPlay"),
             activeDays,
-            PluralRu(activeDays, "день с запусками", "дня с запусками", "дней с запусками"),
+            Localization.Plural(activeDays, culture, "ActiveDay"),
             bestStreak,
-            PluralRu(bestStreak, "день", "дня", "дней"),
+            Localization.Plural(bestStreak, culture, "Day"),
             streakSub,
             eveningPct,
             heroComment,
             seriesSub,
             moviesSub,
             collageIds,
-            new MediaCategoryDto(SerializeCards(topSeriesByTime), SerializeCards(topSeriesByPlays)),
-            new MediaCategoryDto(SerializeCards(topMoviesByTime), SerializeCards(topMoviesByPlays)));
+            new MediaCategoryDto(SerializeCards(topSeriesByTime, culture), SerializeCards(topSeriesByPlays, culture)),
+            new MediaCategoryDto(SerializeCards(topMoviesByTime, culture), SerializeCards(topMoviesByPlays, culture)));
     }
 
-    private static string BuildHeroComment(IReadOnlyList<MediaStat> allByTime, double totalSeconds)
+    public Stream? GetScriptStream()
+    {
+        return typeof(Plugin).Assembly.GetManifestResourceStream(
+            $"{typeof(Plugin).Namespace}.Web.userstats.js");
+    }
+
+    public Stream? GetTranslationsStream(string? lang)
+    {
+        var assembly = typeof(Plugin).Assembly;
+        var prefix = $"{typeof(Plugin).Namespace}.Web.translations.";
+        var normalized = (lang ?? Localization.DEFAULT_LANG).Trim().ToLowerInvariant();
+        var shortCode = normalized
+            .Split('-', '_', StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault() ?? Localization.DEFAULT_LANG;
+
+        string[] candidates =
+        [
+            $"{prefix}{normalized}.json",
+            $"{prefix}{shortCode}.json",
+            $"{prefix}{Localization.DEFAULT_LANG}.json",
+        ];
+
+        foreach (var resourceName in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream is not null)
+            {
+                return stream;
+            }
+        }
+
+        return null;
+    }
+
+
+    private static string BuildHeroComment(
+        IReadOnlyList<MediaStat> allByTime,
+        double totalSeconds,
+        CultureInfo culture)
     {
         if (allByTime.Count == 0 || totalSeconds <= 0)
         {
-            return "Столько времени проведено за просмотром фильмов и сериалов на домашнем сервере.";
+            return Localization.Get("HeroEmpty", culture);
         }
 
         var leader = allByTime[0];
         var share = leader.Seconds / totalSeconds;
-        var shareTxt =
-            share >= 0.45 ? "Почти половину этого времени занял"
-            : share >= 0.25 ? "Почти треть этого времени занял"
-            : "Главным фаворитом года стал";
+        var shareKey =
+            share >= 0.45 ? "ShareHalf"
+            : share >= 0.25 ? "ShareThird"
+            : "ShareLeader";
 
-        return $"Столько времени вы провели за просмотром контента. {shareTxt} «{leader.Title}».";
+        return Localization.Format("HeroWithLeader", culture, Localization.Get(shareKey, culture), leader.Title);
     }
 
-    private static string BuildSeriesSubtitle(IReadOnlyList<MediaStat> topSeries)
-    {
-        if (topSeries.Count < 3)
-        {
-            return string.Empty;
-        }
-
-        var (s1, s2, s3) = (topSeries[0], topSeries[1], topSeries[2]);
-        var comp = s1.Seconds > (s2.Seconds + s3.Seconds) ? "Это больше, чем" : "Вслед за ним идут";
-        return $"«{s1.Title}» занял {FormatHmStr(s1.Seconds)}. {comp} «{s2.Title}» и «{s3.Title}».";
-    }
-
-    private static string BuildMoviesSubtitle(IReadOnlyList<MediaStat> topMovies)
+    private static string BuildMoviesSubtitle(IReadOnlyList<MediaStat> topMovies, CultureInfo culture)
     {
         if (topMovies.Count < 3)
         {
@@ -143,48 +173,37 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
         }
 
         var (m1, m2, m3) = (topMovies[0], topMovies[1], topMovies[2]);
-        return $"Лидер среди фильмов — «{m1.Title}» ({FormatHmStr(m1.Seconds)}). Также в тройке «{m2.Title}» и «{m3.Title}».";
+        return Localization.Format(
+            "MoviesSub",
+            culture,
+            m1.Title,
+            Localization.FormatHm(m1.Seconds, culture),
+            m2.Title,
+            m3.Title);
     }
 
-    private static IReadOnlyList<MediaCardDto> SerializeCards(IEnumerable<MediaStat> items)
+    private static string BuildSeriesSubtitle(IReadOnlyList<MediaStat> topSeries, CultureInfo culture)
     {
-        return [.. items.Select(it => new MediaCardDto(
-            it.Title,
-            $"/Items/{it.Id:N}/Images/Primary?maxWidth=450&quality=90",
-            FormatHmStr(it.Seconds),
-            $"{it.Plays} {PluralRu(it.Plays, "запуск", "запуска", "запусков")}"))];
-    }
-
-    private static (int H, int M) FormatHm(double seconds)
-    {
-        var totalMin = (int)Math.Round(seconds / 60.0);
-        return (totalMin / 60, totalMin % 60);
-    }
-
-    private static string FormatHmStr(double seconds)
-    {
-        var (h, m) = FormatHm(seconds);
-        return h > 0 ? $"{h} ч {m} мин" : $"{m} мин";
-    }
-
-    private static string PluralRu(int n, string f1, string f2, string f5)
-    {
-        n = Math.Abs(n);
-        if (n % 10 == 1 && n % 100 != 11)
+        if (topSeries.Count < 3)
         {
-            return f1;
+            return string.Empty;
         }
 
-        if (n % 10 is >= 2 and <= 4 && (n % 100 < 10 || n % 100 >= 20))
-        {
-            return f2;
-        }
-
-        return f5;
+        var (s1, s2, s3) = (topSeries[0], topSeries[1], topSeries[2]);
+        var compKey = s1.Seconds > (s2.Seconds + s3.Seconds) ? "SeriesMore" : "SeriesNext";
+        return Localization.Format(
+            "SeriesSub",
+            culture,
+            s1.Title,
+            Localization.FormatHm(s1.Seconds, culture),
+            Localization.Get(compKey, culture),
+            s2.Title,
+            s3.Title);
     }
 
     private static (int ActiveDays, int BestLen, string StreakSub, int EveningPct) CalcStreaksAndHours(
-        List<DateTime> dates)
+        List<DateTime> dates,
+        CultureInfo culture)
     {
         if (dates.Count == 0)
         {
@@ -220,21 +239,35 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
         string streakSub;
         if (bestLen == 1)
         {
-            streakSub = $"{bestStart.Day} {Date.MonthsGen[bestStart.Month]}";
+            streakSub = Localization.Format("StreakSingle", culture, bestStart);
         }
         else if (bestStart.Month == bestEnd.Month)
         {
-            streakSub = $"подряд, с {bestStart.Day} по {bestEnd.Day} {Date.MonthsGen[bestEnd.Month]}";
+            var monthGen = culture.DateTimeFormat.MonthGenitiveNames[bestEnd.Month - 1];
+            streakSub = Localization.Format("StreakSameMonth", culture, bestStart.Day, bestEnd.Day, monthGen);
         }
         else
         {
-            streakSub = $"подряд, с {bestStart.Day} {Date.MonthsGen[bestStart.Month]} по {bestEnd.Day} {Date.MonthsGen[bestEnd.Month]}";
+            streakSub = Localization.Format("StreakCrossMonth", culture, bestStart, bestEnd);
         }
 
         var eveningPlays = dates.Count(d => d.Hour is >= 18 and <= 23);
         var eveningPct = (int)Math.Round((eveningPlays / (double)dates.Count) * 100.0);
         return (uniqueDays.Count, bestLen, streakSub, eveningPct);
     }
+
+    private static (int H, int M) FormatHm(double seconds)
+    {
+        var totalMin = (int)Math.Round(seconds / 60.0);
+        return (totalMin / 60, totalMin % 60);
+    }
+
+    private static List<MediaCardDto> SerializeCards(IEnumerable<MediaStat> items, CultureInfo culture) =>
+        [.. items.Select(it => new MediaCardDto(
+            it.Title,
+            $"/Items/{it.Id:N}/Images/Primary?maxWidth=450&quality=90",
+            Localization.FormatHm(it.Seconds, culture),
+            $"{it.Plays} {Localization.Plural(it.Plays, culture, "Play")}"))];
 
 
     private sealed class MediaStat

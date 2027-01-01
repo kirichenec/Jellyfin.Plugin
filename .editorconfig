@@ -8,5 +8,6 @@ indent_style = space
 [*.cs]
 indent_size = 4
 
-[*.{ps1,xml,json,props,csproj,config}]
+[*.{ps1,xml,json,props,csproj,config,resx,html,cshtml,js,ts,css}]
 indent_size = 2
+tab_width = 2

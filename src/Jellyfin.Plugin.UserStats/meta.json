@@ -10,5 +10,6 @@
   "timestamp": "2026-12-30T00:00:00Z",
   "version": "1.0.0.0",
   "status": "Active",
-  "autoUpdate": false
+  "autoUpdate": false,
+  "imagePath": "thumb.png"
 }

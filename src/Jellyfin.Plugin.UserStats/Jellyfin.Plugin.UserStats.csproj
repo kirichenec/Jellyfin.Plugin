@@ -11,11 +11,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Web\translations\*.json" />
     <None Remove="Web\userstats.html" />
+    <None Remove="Web\userstats.js" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Web\translations\*.json" />
     <EmbeddedResource Include="Web\userstats.html" />
+    <EmbeddedResource Include="Web\userstats.js" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +29,11 @@
 
   <ItemGroup>
     <None Update="meta.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\solutionItems\thumb.png">
+      <Link>thumb.png</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
