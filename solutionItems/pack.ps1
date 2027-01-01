@@ -109,8 +109,17 @@ try {
         }
 
         $ghRepo = "$Owner/$Repo"
-        gh release view $tag --repo $ghRepo *> $null
-        if ($LASTEXITCODE -eq 0) {
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $null = & gh release view $tag --repo $ghRepo 2>&1
+            $releaseExists = ($LASTEXITCODE -eq 0)
+        }
+        finally {
+            $ErrorActionPreference = $prevEap
+        }
+
+        if ($releaseExists) {
             gh release upload $tag $zip --repo $ghRepo --clobber
         }
         else {
