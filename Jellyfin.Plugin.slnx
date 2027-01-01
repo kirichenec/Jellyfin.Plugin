@@ -5,6 +5,7 @@
     <File Path=".gitignore" />
     <File Path="LICENSE.txt" />
     <File Path="README.md" />
+    <File Path="solutionItems/manifest.json" />
     <File Path="solutionItems/thumb.png" />
     <File Path="solutionItems/thumb.py" />
   </Folder>
