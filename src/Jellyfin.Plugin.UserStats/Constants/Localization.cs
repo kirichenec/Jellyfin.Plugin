@@ -76,7 +76,7 @@ public static class Localization
         {
             var assembly = typeof(Plugin).Assembly;
             var prefix = $"{typeof(Plugin).Namespace}.Web.translations.";
-            string[] candidates = [$"{prefix}{lang}.json", $"{prefix}en.json"];
+            string[] candidates = [$"{prefix}{lang}.json", $"{prefix}{DEFAULT_LANG}.json"];
 
             foreach (var name in candidates)
             {
