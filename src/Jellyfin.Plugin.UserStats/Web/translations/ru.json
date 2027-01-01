@@ -35,5 +35,8 @@
   "Day_Many": "дней",
   "Play_One": "запуск",
   "Play_Few": "запуска",
-  "Play_Many": "запусков"
+  "Play_Many": "запусков",
+  "DataSourceLabel": "источник данных",
+  "DataSourcePlaybackReporting": "Playback Reporting",
+  "DataSourceJellyfin": "Jellyfin"
 }

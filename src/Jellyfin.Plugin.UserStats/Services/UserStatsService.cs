@@ -25,7 +25,8 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
             return null;
         }
 
-        var records = _repository.GetPlayedItemsForYear(user.Id, targetYear);
+        var queryResult = _repository.GetPlayedItemsForYear(user.Id, targetYear);
+        var records = queryResult.Items;
 
         double totalSeconds = 0;
         var totalLaunches = 0;
@@ -107,7 +108,8 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
             moviesSub,
             collageIds,
             new MediaCategoryDto(SerializeCards(topSeriesByTime, culture), SerializeCards(topSeriesByPlays, culture)),
-            new MediaCategoryDto(SerializeCards(topMoviesByTime, culture), SerializeCards(topMoviesByPlays, culture)));
+            new MediaCategoryDto(SerializeCards(topMoviesByTime, culture), SerializeCards(topMoviesByPlays, culture)),
+            Localization.Get(queryResult.SourceKey, culture));
     }
 
     public Stream? GetScriptStream()

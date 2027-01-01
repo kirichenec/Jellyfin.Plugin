@@ -4,11 +4,13 @@ public sealed record MediaCardDto(
     string Title,
     string Poster,
     string TimeStr,
-    string PlaysStr);
+    string PlaysStr
+    );
 
 public sealed record MediaCategoryDto(
     IReadOnlyList<MediaCardDto> Time,
-    IReadOnlyList<MediaCardDto> Plays);
+    IReadOnlyList<MediaCardDto> Plays
+    );
 
 public sealed record UserStatsReportDto(
     string UserName,
@@ -29,4 +31,6 @@ public sealed record UserStatsReportDto(
     string MoviesSub,
     IReadOnlyList<string> CollageIds,
     MediaCategoryDto Series,
-    MediaCategoryDto Movies);
+    MediaCategoryDto Movies,
+    string DataSource
+    );

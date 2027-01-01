@@ -31,7 +31,10 @@ try {
     }
 
     Compress-Archive `
-        -Path (Join-Path $stage 'Jellyfin.Plugin.UserStats.dll'), (Join-Path $stage 'meta.json'), (Join-Path $stage 'thumb.png') `
+        -Path (Join-Path $stage 'Jellyfin.Plugin.UserStats.dll'),
+              (Join-Path $stage 'SQLitePCL.pretty.dll'),
+              (Join-Path $stage 'meta.json'),
+              (Join-Path $stage 'thumb.png') `
         -DestinationPath $zip `
         -Force
 

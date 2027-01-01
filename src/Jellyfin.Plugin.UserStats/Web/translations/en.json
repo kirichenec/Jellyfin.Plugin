@@ -35,5 +35,8 @@
   "Day_Many": "days",
   "Play_One": "play",
   "Play_Few": "plays",
-  "Play_Many": "plays"
+  "Play_Many": "plays",
+  "DataSourceLabel": "data source",
+  "DataSourcePlaybackReporting": "Playback Reporting",
+  "DataSourceJellyfin": "Jellyfin"
 }

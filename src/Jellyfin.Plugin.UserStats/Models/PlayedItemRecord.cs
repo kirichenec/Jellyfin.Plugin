@@ -15,4 +15,5 @@ public sealed record PlayedItemRecord(
     string? SeriesTitle,
     DateTime PlayedAtLocal,
     int PlayCount,
-    double TotalSeconds);
+    double TotalSeconds
+    );
