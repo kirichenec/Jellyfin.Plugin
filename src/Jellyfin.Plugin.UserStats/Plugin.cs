@@ -15,7 +15,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         Instance = this;
     }
 
-    public override string Name => "Статистика пользователей";
+    public override string Name => "User Stats";
 
     public override Guid Id => Guid.Parse("7e4a9c2b-51d4-4f8b-9a3e-202612240001");
 
@@ -30,7 +30,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
                 EnableInMainMenu = true,
                 MenuSection = "server",
                 MenuIcon = "insights",
-                DisplayName = "Статистика пользователей",
+                DisplayName = "User Stats",
             },
         ];
     }
