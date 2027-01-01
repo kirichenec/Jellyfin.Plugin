@@ -1,5 +1,9 @@
 # Jellyfin.Plugin.UserStats
 
+![Built with Gemini](https://shields.io)
+
+> Generated with assistance from Gemini.
+
 **User Stats** is a Jellyfin server plugin targeting Jellyfin 12.x (`net10.0`, `targetAbi: 12.0.0.0`) that generates yearly watch statistics per user directly from your local server data.
 
 ## Features
