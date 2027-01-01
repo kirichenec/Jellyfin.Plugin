@@ -24,6 +24,16 @@ public class UserStatsController(IUserStatsService service) : ControllerBase
             : Ok(report);
     }
 
+    [AllowAnonymous]
+    [HttpGet("Script")]
+    public IActionResult GetScript()
+    {
+        var stream = _service.GetScriptStream();
+        return stream is null
+            ? NotFound()
+            : File(stream, "application/javascript; charset=utf-8");
+    }
+
     [HttpGet("Translations")]
     public IActionResult GetTranslations([FromQuery] string? lang)
     {

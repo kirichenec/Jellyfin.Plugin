@@ -11,14 +11,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Web\translations\en.json" />
-    <None Remove="Web\translations\ru.json" />
+    <None Remove="Web\translations\*.json" />
     <None Remove="Web\userstats.html" />
+    <None Remove="Web\userstats.js" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Web\translations\*.json" />
     <EmbeddedResource Include="Web\userstats.html" />
+    <EmbeddedResource Include="Web\userstats.js" />
   </ItemGroup>
 
   <ItemGroup>

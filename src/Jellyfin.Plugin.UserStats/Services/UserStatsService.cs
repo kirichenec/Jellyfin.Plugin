@@ -110,6 +110,12 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
             new MediaCategoryDto(SerializeCards(topMoviesByTime, culture), SerializeCards(topMoviesByPlays, culture)));
     }
 
+    public Stream? GetScriptStream()
+    {
+        return typeof(Plugin).Assembly.GetManifestResourceStream(
+            $"{typeof(Plugin).Namespace}.Web.userstats.js");
+    }
+
     public Stream? GetTranslationsStream(string? lang)
     {
         var assembly = typeof(Plugin).Assembly;
