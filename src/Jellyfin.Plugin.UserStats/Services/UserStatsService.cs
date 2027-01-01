@@ -120,14 +120,16 @@ public sealed class UserStatsService(IUserStatsRepository repository) : IUserSta
     {
         var assembly = typeof(Plugin).Assembly;
         var prefix = $"{typeof(Plugin).Namespace}.Web.translations.";
-        var normalized = (lang ?? "en").Trim().ToLowerInvariant();
-        var shortCode = normalized.Split('-', '_')[0];
+        var normalized = (lang ?? Localization.DEFAULT_LANG).Trim().ToLowerInvariant();
+        var shortCode = normalized
+            .Split('-', '_', StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault() ?? Localization.DEFAULT_LANG;
 
         string[] candidates =
         [
             $"{prefix}{normalized}.json",
             $"{prefix}{shortCode}.json",
-            $"{prefix}en.json",
+            $"{prefix}{Localization.DEFAULT_LANG}.json",
         ];
 
         foreach (var resourceName in candidates.Distinct(StringComparer.OrdinalIgnoreCase))

@@ -6,6 +6,9 @@ namespace Jellyfin.Plugin.UserStats.Constants;
 
 public static class Localization
 {
+    public const string DEFAULT_LANG = "en";
+
+
     private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, string>> Cache =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -13,7 +16,7 @@ public static class Localization
     {
         if (string.IsNullOrWhiteSpace(lang))
         {
-            return CultureInfo.GetCultureInfo("en");
+            return CultureInfo.GetCultureInfo(DEFAULT_LANG);
         }
 
         try
@@ -22,7 +25,7 @@ public static class Localization
         }
         catch (CultureNotFoundException)
         {
-            return CultureInfo.GetCultureInfo("en");
+            return CultureInfo.GetCultureInfo(DEFAULT_LANG);
         }
     }
 
@@ -34,7 +37,7 @@ public static class Localization
             return value;
         }
 
-        var fallback = LoadDictionary(CultureInfo.GetCultureInfo("en"));
+        var fallback = LoadDictionary(CultureInfo.GetCultureInfo(DEFAULT_LANG));
         return fallback.TryGetValue(key, out var enValue) ? enValue : key;
     }
 
@@ -66,7 +69,7 @@ public static class Localization
     private static IReadOnlyDictionary<string, string> LoadDictionary(CultureInfo culture)
     {
         var code = string.IsNullOrWhiteSpace(culture.TwoLetterISOLanguageName)
-            ? "en"
+            ? DEFAULT_LANG
             : culture.TwoLetterISOLanguageName.ToLowerInvariant();
 
         return Cache.GetOrAdd(code, static lang =>

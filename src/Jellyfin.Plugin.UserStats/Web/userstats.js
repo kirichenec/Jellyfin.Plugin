@@ -31,7 +31,7 @@
           movies: normalizeMode(savedModes.movies),
         },
       };
-    } catch (e) {
+    } catch {
       return {
         sortMode: {
           series: DEFAULT_SETTINGS.sortMode.series,
@@ -44,7 +44,7 @@
   function saveSettings(next) {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-    } catch (e) {
+    } catch {
       // ignore storage errors
     }
   }
@@ -115,7 +115,7 @@
           candidates.push(localStorage.getItem(k));
         }
       });
-    } catch (e) {
+    } catch {
       // ignore storage errors
     }
 
@@ -219,7 +219,10 @@
       return;
     }
     const items = currentReport[category][mode] || [];
-    const base = ApiClient.serverAddress().replace(/\/+$/, '');
+    let base = ApiClient.serverAddress();
+    while (base.endsWith('/')) {
+      base = base.slice(0, -1);
+    }
     const serverId = ApiClient.serverId();
 
     container.innerHTML = items.map(function (item, idx) {
@@ -415,5 +418,7 @@
     }
   });
 
-  initAndLoad(getActivePage());
+  void initAndLoad(getActivePage()).catch(function (err) {
+    console.error('Failed to initialize UserStats page', err);
+  });
 })();
