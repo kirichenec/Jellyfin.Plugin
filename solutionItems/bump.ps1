@@ -35,6 +35,11 @@ $csprojPath = Join-Path $projDir 'Jellyfin.Plugin.UserStats.csproj'
 $utf8NoBom = New-Object Text.UTF8Encoding $false
 
 $meta = Get-Content $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$currentVersion = [version]$meta.version
+$nextVersion = [version]$Version
+if ($nextVersion -lt $currentVersion) {
+    throw "New version ($Version) must be greater than or equal to current version ($($meta.version))."
+}
 $meta.version = $Version
 $meta.changelog = $changelogText
 
