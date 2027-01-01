@@ -1,6 +1,6 @@
 # Jellyfin.Plugin.UserStats
 
-![Built with Gemini](https://shields.io)
+![AI Assistant: Gemini](https://img.shields.io/badge/AI_Assistant-Gemini-1a73e8?logo=googlegemini&logoColor=white)
 
 > Generated with assistance from Gemini.
 
