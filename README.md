@@ -95,6 +95,29 @@ Preview the version bump, build, checksum, and `manifest.json` diff without comm
 
 Accepts the same optional `-Owner` (default `kirichenec`) and `-Repo` (default `Jellyfin.Plugin`) parameters as `pack.ps1`.
 
+### 4. Automated release via Pull Request (`.github/workflows/release.yml`)
+
+Merging a pull request into `master` triggers `.github/workflows/release.yml` on `windows-latest`:
+
+- If the PR body has no active release marker outside HTML comments (`<!-- ... -->`), the workflow exits without bumping or publishing.
+- To trigger a release on merge, add one of the following tags to the PR description (prefilled by `.github/pull_request_template.md`) and fill in at least one entry under `## Changelog`:
+  - `[release:revision]` → `Major.Minor.Build.(Revision + 1)`
+  - `[release:patch]` (or `[release]`) → `Major.Minor.(Build + 1).0`
+  - `[release:minor]` → `Major.(Minor + 1).0.0`
+  - `[release:major]` → `(Major + 1).0.0.0`
+
+```markdown
+[release:patch]
+
+## Summary
+- Adjust poster grid spacing
+
+## Changelog
+- Fixed poster scaling on narrow viewports
+```
+
+The workflow reads `src/Jellyfin.Plugin.UserStats/meta.json`, computes the next four-part version, and runs `solutionItems/bump_and_pack.ps1` using the built-in `GITHUB_TOKEN` (requires **Read and write permissions** under **Settings → Actions → General → Workflow permissions**).
+
 ## Adding a New Language
 
 Both client UI strings and server-generated report labels are read from the same embedded JSON dictionaries under `src/Jellyfin.Plugin.UserStats/Web/translations/`.

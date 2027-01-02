@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/github/">
+    <File Path=".github/pull_request_template.md" />
+  </Folder>
+  <Folder Name="/github/workflows/">
+    <File Path=".github/workflows/release.yml" />
+  </Folder>
   <Folder Name="/solutionItems/">
     <File Path=".editorconfig" />
     <File Path=".gitattributes" />

@@ -1,0 +1,83 @@
+name: Release Plugin
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-master
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Configure Git author
+        shell: pwsh
+        run: |
+          $domain = @('users', 'noreply', 'github', 'com') -join '.'
+          git config user.name 'github-actions[bot]'
+          git config user.email ('41898282+github-actions[bot]' + [char]64 + $domain)
+
+      - name: Compute next version, bump, and publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $body = [regex]::Replace([string]$env:PR_BODY, '(?s)<!--.*?-->', '')
+
+          if ($body -notmatch '\[release(?::(major|minor|patch|revision))?\]') {
+              Write-Host 'No active [release] marker found. Skipping.'
+              exit 0
+          }
+          $kind = if ($Matches[1]) { $Matches[1].ToLowerInvariant() } else { 'patch' }
+
+          $changelogLines = @()
+          if ($body -match '(?ms)^##\s+Changelog\s*\r?\n(.*?)(?=^##\s|\z)') {
+              $changelogLines = $Matches[1] -split "\r?\n" |
+                  ForEach-Object { $_.Trim() } |
+                  Where-Object { $_ -ne '' -and $_ -ne '-' }
+          }
+          if (-not $changelogLines -or $changelogLines.Count -eq 0) {
+              throw 'PR contains [release] tag, but ## Changelog section is empty.'
+          }
+
+          $meta = Get-Content 'src/Jellyfin.Plugin.UserStats/meta.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+          $cur = [version]$meta.version
+          $nextVersion = switch ($kind) {
+              'major'    { '{0}.0.0.0' -f ($cur.Major + 1) }
+              'minor'    { '{0}.{1}.0.0' -f $cur.Major, ($cur.Minor + 1) }
+              'revision' { '{0}.{1}.{2}.{3}' -f $cur.Major, $cur.Minor, $cur.Build, ($cur.Revision + 1) }
+              default    { '{0}.{1}.{2}.0' -f $cur.Major, $cur.Minor, ($cur.Build + 1) }
+          }
+
+          Push-Location 'solutionItems'
+          try {
+              .\bump_and_pack.ps1 -Version $nextVersion -Changelog $changelogLines
+          }
+          finally {
+              Pop-Location
+          }
