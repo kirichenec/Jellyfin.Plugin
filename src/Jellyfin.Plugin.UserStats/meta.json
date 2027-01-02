@@ -1,6 +1,6 @@
 {
   "category": "General",
-  "changelog": "Autoupdate on",
+  "changelog": "- Cached episode-to-series lookups when reading PlaybackActivity\n- Filtered out playback sessions shorter than 60 seconds",
   "description": "Yearly watch statistics for Jellyfin users",
   "guid": "7e4a9c2b-51d4-4f8b-9a3e-202612240001",
   "name": "User Stats",
@@ -8,7 +8,7 @@
   "owner": "kirichenec",
   "targetAbi": "12.0.0.0",
   "timestamp": "2027-01-01T19:00:00Z",
-  "version": "1.1.0.1",
+  "version": "1.1.1.0",
   "status": "Active",
   "autoUpdate": true,
   "imagePath": "thumb.png"
