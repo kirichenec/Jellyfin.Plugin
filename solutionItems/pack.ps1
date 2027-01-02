@@ -6,6 +6,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'json_format.ps1')
+
 if (-not $DryRun -and -not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw 'GitHub CLI (gh) is not installed or not in PATH.'
 }
@@ -67,24 +69,7 @@ try {
     }
 
     $plugin.versions = @($entry) + @($plugin.versions | Where-Object { $_.version -ne $meta.version })
-    $rawJson = ConvertTo-Json -InputObject @($plugin) -Depth 6
-    $depth = 0
-    $lines = foreach ($rawLine in ($rawJson -split "\r?\n")) {
-        $trimmed = $rawLine.Trim()
-        if (-not $trimmed) {
-            continue
-        }
-        if ($trimmed -match '^[\}\]]') {
-            $depth = [Math]::Max(0, $depth - 1)
-        }
-        $clean = $trimmed -replace '^("[^"]+"):\s+', '$1: '
-        $out = ('  ' * $depth) + $clean
-        if ($trimmed -match '[\{\[]$') {
-            $depth++
-        }
-        $out
-    }
-    $formatted = ($lines -join "`r`n") + "`r`n"
+    $formatted = Format-NormalizedJson -InputObject @($plugin) -Depth 6
     [IO.File]::WriteAllText($manifestPath, $formatted, (New-Object Text.UTF8Encoding $false))
 
     if ($DryRun) {

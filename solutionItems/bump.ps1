@@ -8,6 +8,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'json_format.ps1')
+
 if (-not $Changelog -or $Changelog.Count -eq 0) {
     Write-Host 'Enter changelog lines (empty line to finish):'
     $lines = @()
@@ -43,24 +45,7 @@ if ($nextVersion -lt $currentVersion) {
 $meta.version = $Version
 $meta.changelog = $changelogText
 
-$rawJson = ConvertTo-Json -InputObject $meta -Depth 4
-$depth = 0
-$formattedLines = foreach ($rawLine in ($rawJson -split "\r?\n")) {
-    $trimmed = $rawLine.Trim()
-    if (-not $trimmed) {
-        continue
-    }
-    if ($trimmed -match '^[\}\]]') {
-        $depth = [Math]::Max(0, $depth - 1)
-    }
-    $clean = $trimmed -replace '^("[^"]+"):\s+', '$1: '
-    $out = ('  ' * $depth) + $clean
-    if ($trimmed -match '[\{\[]$') {
-        $depth++
-    }
-    $out
-}
-$metaOut = ($formattedLines -join "`r`n") + "`r`n"
+$metaOut = Format-NormalizedJson -InputObject $meta -Depth 4
 [IO.File]::WriteAllText($metaPath, $metaOut, $utf8NoBom)
 
 $csprojRaw = [IO.File]::ReadAllText($csprojPath, [Text.Encoding]::UTF8)
