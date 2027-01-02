@@ -1,5 +1,7 @@
 # Jellyfin.Plugin.UserStats
 
+**English** | [Русский](README.ru.md)
+
 ![AI Assistant: Gemini](https://img.shields.io/badge/AI_Assistant-Gemini-1a73e8?logo=googlegemini&logoColor=white)
 
 > Generated with assistance from Gemini.
@@ -59,7 +61,7 @@ Commit the updated `meta.json` and `.csproj` files before publishing.
 
 ### 2. Package and publish release (`solutionItems/pack.ps1`)
 
-Runs `dotnet publish -c Release`, packs `Jellyfin.Plugin.UserStats.dll`, `meta.json`, and `thumb.png` into `Jellyfin.Plugin.UserStats_<version>.zip`, computes the lowercase MD5 checksum, updates `solutionItems/manifest.json`, commits and pushes the manifest (`chore: update manifest for v<version>`), creates or updates the `v<version>` GitHub Release asset via `gh`, and removes temporary `stage/` and `.zip` files on exit.
+Runs `dotnet publish -c Release`, packs `Jellyfin.Plugin.UserStats.dll` (and other required libraries), `meta.json`, and `thumb.png` into `Jellyfin.Plugin.UserStats_<version>.zip`, computes the lowercase MD5 checksum, updates `solutionItems/manifest.json`, commits and pushes the manifest (`chore: update manifest for v<version>`), creates or updates the `v<version>` GitHub Release asset via `gh`, and removes temporary `stage/` and `.zip` files on exit.
 
 Preview the build, checksum, and `manifest.json` diff without committing, pushing, or creating a GitHub Release:
 

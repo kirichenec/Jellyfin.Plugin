@@ -10,8 +10,6 @@
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
     <File Path="LICENSE.txt" />
-    <File Path="README.md" />
-    <File Path="solutionItems/manifest.json" />
     <File Path="solutionItems/thumb.png" />
     <File Path="solutionItems/thumb.py" />
   </Folder>
@@ -19,7 +17,12 @@
     <File Path="solutionItems/bump.ps1" />
     <File Path="solutionItems/bump_and_pack.ps1" />
     <File Path="solutionItems/json_format.ps1" />
+    <File Path="solutionItems/manifest.json" />
     <File Path="solutionItems/pack.ps1" />
+  </Folder>
+  <Folder Name="/solutionItems/README/">
+    <File Path="README.md" />
+    <File Path="README.ru.md" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Jellyfin.Plugin.UserStats/Jellyfin.Plugin.UserStats.csproj" />
