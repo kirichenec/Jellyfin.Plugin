@@ -55,18 +55,20 @@ public sealed class PlaybackReportingUserStatsRepository(
             SELECT DateCreated, ItemId, ItemType, ItemName, PlayDuration
             FROM PlaybackActivity
             WHERE REPLACE(LOWER(UserId), '-', '') = ?
-              AND ItemType IN ('Episode', 'Movie')
-              AND DateCreated >= ?
-              AND DateCreated < ?
+                AND ItemType IN ('Episode', 'Movie')
+                AND DateCreated >= ?
+                AND DateCreated < ?
+                AND PlayDuration >= 60
             """);
 
         stmt.BindParameters[0].Bind(userId.ToString("N"));
         stmt.BindParameters[1].Bind(yearStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         stmt.BindParameters[2].Bind(yearEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
+        var episodeCache = new Dictionary<Guid, (Guid SeriesId, string SeriesTitle)>();
         while (stmt.MoveNext())
         {
-            if (MapRow(stmt.Current, yearStart, yearEnd) is { } record)
+            if (MapRow(stmt.Current, yearStart, yearEnd, episodeCache) is { } record)
             {
                 results.Add(record);
             }
@@ -75,7 +77,11 @@ public sealed class PlaybackReportingUserStatsRepository(
         return results;
     }
 
-    private PlayedItemRecord? MapRow(IReadOnlyList<ResultSetValue> row, DateTime yearStart, DateTime yearEnd)
+    private PlayedItemRecord? MapRow(
+    IReadOnlyList<ResultSetValue> row,
+    DateTime yearStart,
+    DateTime yearEnd,
+    Dictionary<Guid, (Guid SeriesId, string SeriesTitle)> episodeCache)
     {
         if (row[0].SQLiteType == SQLiteType.Null
             || row[1].SQLiteType == SQLiteType.Null
@@ -112,18 +118,23 @@ public sealed class PlaybackReportingUserStatsRepository(
                 durationSec);
         }
 
-        var episode = _libraryManager.GetItemById(itemId) as Episode;
-        var seriesId = episode?.SeriesId ?? itemId;
-        var seriesTitle = !string.IsNullOrWhiteSpace(episode?.SeriesName)
-            ? episode.SeriesName
-            : ExtractSeriesFallback(rawName);
+        if (!episodeCache.TryGetValue(itemId, out var seriesInfo))
+        {
+            var episode = _libraryManager.GetItemById(itemId) as Episode;
+            var seriesId = episode?.SeriesId ?? itemId;
+            var seriesTitle = !string.IsNullOrWhiteSpace(episode?.SeriesName)
+                ? episode.SeriesName
+                : ExtractSeriesFallback(rawName);
+            seriesInfo = (seriesId, seriesTitle);
+            episodeCache[itemId] = seriesInfo;
+        }
 
         return new PlayedItemRecord(
             itemId,
             rawName,
             PlayedMediaKind.Episode,
-            seriesId,
-            seriesTitle,
+            seriesInfo.SeriesId,
+            seriesInfo.SeriesTitle,
             playedAtLocal,
             1,
             durationSec);
